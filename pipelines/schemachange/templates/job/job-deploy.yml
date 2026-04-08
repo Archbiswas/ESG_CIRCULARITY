@@ -1,0 +1,68 @@
+parameters:
+- name: vargroup
+  type: string
+- name: name
+  type: string
+- name: displayname
+  type: string
+- name: dependson
+  type: object
+- name: env
+  type: string
+- name: configpath
+  type: string
+- name: connections
+  type: string
+- name: name_suffix
+  type: string
+- name: private_key_file
+  type: string
+
+jobs:
+- deployment: ${{ parameters.name }}
+  ${{ if parameters.dependson }}:
+    dependsOn: '${{ parameters.dependson }}'
+  displayName: ${{ parameters.displayname }}
+  variables:
+  - group: ${{ parameters.vargroup }}
+  environment: ${{ parameters.env }}
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - checkout: self 
+        - task: Bash@3
+          displayName: 'install schemachange'
+          inputs:
+            targetType: 'inline'
+            script: |
+              python --version
+              pip install numpy==2.2.3
+              pip install schemachange==4.0.1
+        - task: DownloadSecureFile@1
+          displayName: 'Download private key'
+          inputs:
+            secureFile: '${{ parameters.vargroup }}_private_key.p8'
+        - task: PowerShell@2
+          displayName: 'Replace private key config'
+          inputs:
+            targetType: 'inline'
+            script: |
+              # Replace private key file
+              $secureFilePath = "$(Agent.TempDirectory)\${{ parameters.vargroup }}_private_key.p8"
+              $destinationPath = "$(Build.SourcesDirectory)\${{ parameters.private_key_file }}"
+              Copy-Item -Path $secureFilePath -Destination $destinationPath -Force
+              
+              # Replace private key passphrase
+              $privateKeyFilePwd = "$(private_key_file_pwd)"
+              $connections = "${{ parameters.connections }}"
+              (Get-Content $connections) -replace 'private_key_file_pwd\s*=\s*".*"', "private_key_file_pwd = `"$privateKeyFilePwd`"" | Set-Content $connections
+
+              # Replace private key file path
+              $privateKeyFile = "${{ parameters.private_key_file }}"
+              $connections = "${{ parameters.connections }}"
+              (Get-Content $connections) -replace 'private_key_file\s*=\s*".*"', "private_key_file = `"$privateKeyFile`"" | Set-Content $connections
+        - script: |
+            schemachange deploy --config-folder ${{ parameters.configpath }} --connections-file-path ${{ parameters.connections }} --connection-name ${{ parameters.name_suffix }}
+          displayName: 'deploy'
+          workingDirectory: ./

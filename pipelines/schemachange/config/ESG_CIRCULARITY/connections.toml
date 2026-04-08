@@ -1,0 +1,26 @@
+[dev]
+account = "bx66041.west-europe.azure"
+user = "USR_DEVOPS_ESG_CIRCULARITY_DEV"
+role = "SCH_OWN_DEV_ESG_CIRCULARITY_ALL_SCHEMAS"
+warehouse = "WH_ESG_CIRCULARITY"
+database = "DEV_ESG"
+private_key_file = ""
+private_key_file_pwd = ""
+
+[test]
+account = "bx66041.west-europe.azure"
+user = "USR_DEVOPS_ESG_CIRCULARITY_TEST"
+role = "SCH_OWN_TEST_ESG_CIRCULARITY_ALL_SCHEMAS"
+warehouse = "WH_ESG_CIRCULARITY"
+database = "TEST_ESG"
+private_key_file = ""
+private_key_file_pwd = ""
+
+[prod]
+account = "bx66041.west-europe.azure"
+user = "USR_DEVOPS_ESG_CIRCULARITY_PROD"
+role = "SCH_OWN_PROD_ESG_CIRCULARITY_ALL_SCHEMAS"
+warehouse = "WH_ESG_CIRCULARITY"
+database = "PROD_ESG"
+private_key_file = ""
+private_key_file_pwd = ""

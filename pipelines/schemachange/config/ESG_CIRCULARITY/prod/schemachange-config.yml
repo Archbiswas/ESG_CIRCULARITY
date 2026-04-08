@@ -1,0 +1,15 @@
+config-version: 1
+
+# The root folder for the database change scripts
+root-folder: database
+
+# Create the change history schema and table, if they do not exist (the default is False)
+create-change-history-table: false
+change-history-table: PROD_ESG.CHANGE_HISTORY.CHANGE_HISTORY_CIRCULARITY
+
+# variables
+vars:
+  env: PROD
+  var_dbname: PROD_ESG
+  sch_role_persistent_circularity:  SCH_OWN_PROD_ESG_PERSISTENT_CIRCULARITY
+  sch_role_reusable_circularity:    SCH_OWN_PROD_ESG_REUSABLE_CIRCULARITY

@@ -1,0 +1,75 @@
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+parameters:
+- name: run_dev
+  displayName: Run Dev
+  type: boolean
+  default: true
+- name: run_test
+  displayName: Run Test
+  type: boolean
+  default: false
+- name: run_prod
+  displayName: Run Prod
+  type: boolean
+  default: false
+- name: project
+  displayName: Project
+  type: string
+  values:
+  - ESG_CIRCULARITY
+  default: ESG_CIRCULARITY
+
+name: $(Date:yyyyMMdd).$(Rev:r) (${{ parameters.project }})
+
+stages:
+- stage: dummy
+  jobs:
+  - job: dummyjb
+    pool: server
+    steps:
+    - task: Delay@1
+      inputs:
+        delayForMinutes: '0'
+        
+# Dev
+# ---------------------------------------
+- template: templates/stage/stage-deploy.yml
+  parameters:
+    st_condition: ${{ parameters.run_dev }}
+    st_vargroup: vg-esg_circularity-dev
+    st_name_suffix: dev
+    st_dependson: dummy
+    st_configpath: pipelines/schemachange/config/${{ parameters.project }}/dev
+    st_env: ESG_CIRCULARITY-DEV
+    st_connections: pipelines/schemachange/config/${{ parameters.project }}/connections.toml
+    st_private_key_file: pipelines/private_key_temp.p8
+
+# Test
+# ---------------------------------------
+- template: templates/stage/stage-deploy.yml
+  parameters:
+    st_condition: ${{ parameters.run_test }}
+    st_vargroup: vg-esg_circularity-test
+    st_name_suffix: test
+    st_dependson: dummy
+    st_configpath: pipelines/schemachange/config/${{ parameters.project }}/test
+    st_env: ESG_CIRCULARITY-TEST
+    st_connections: pipelines/schemachange/config/${{ parameters.project }}/connections.toml
+    st_private_key_file: pipelines/private_key_temp.p8
+
+# Prod
+# ---------------------------------------
+- template: templates/stage/stage-deploy.yml
+  parameters:
+    st_condition: ${{ parameters.run_prod }}
+    st_vargroup: vg-esg_circularity-prod
+    st_name_suffix: prod
+    st_dependson: dummy
+    st_configpath: pipelines/schemachange/config/${{ parameters.project }}/prod
+    st_env: ESG_CIRCULARITY-PROD
+    st_connections: pipelines/schemachange/config/${{ parameters.project }}/connections.toml
+    st_private_key_file: pipelines/private_key_temp.p8

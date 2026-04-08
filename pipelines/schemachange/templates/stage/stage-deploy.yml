@@ -1,0 +1,52 @@
+parameters:
+- name: st_condition
+  type: boolean
+- name: st_vargroup
+  type: string
+- name: st_name_suffix
+  type: string
+- name: st_dependson
+  type: object
+- name: st_configpath
+  type: string
+- name: st_env
+  type: string
+- name: st_connections
+  type: string
+- name: st_private_key_file
+  type: string
+
+stages:
+- stage: "dryrun_${{ parameters.st_name_suffix }}"
+  lockBehavior: sequential
+  displayName: "Dry-Run: ${{ parameters.st_name_suffix }}"
+  dependsOn: 
+  - ${{ parameters.st_dependson }}
+  condition: and(succeeded(), ${{ parameters.st_condition }})
+  jobs:
+  - template: ../../templates/job/job-dryrun.yml
+    parameters:
+      name: dryrun
+      displayname: "schemachange dryrun"
+      dependson:
+      configpath: ${{ parameters.st_configpath }}
+      vargroup: ${{ parameters.st_vargroup }}
+      connections: ${{ parameters.st_connections }}
+      private_key_file: ${{ parameters.st_private_key_file }}
+      name_suffix: ${{ parameters.st_name_suffix }}
+- stage: "deploy_${{ parameters.st_name_suffix }}"
+  lockBehavior: sequential
+  displayName: "Deployment: ${{ parameters.st_name_suffix }}"
+  dependsOn: "dryrun_${{ parameters.st_name_suffix }}"
+  jobs:    
+  - template: ../../templates/job/job-deploy.yml
+    parameters:
+      name: deploy
+      displayname: "schemachange deploy"
+      dependson:
+      configpath: ${{ parameters.st_configpath }}
+      vargroup: ${{ parameters.st_vargroup }}
+      env: ${{ parameters.st_env }}
+      connections: ${{ parameters.st_connections }}
+      private_key_file: ${{ parameters.st_private_key_file }}
+      name_suffix: ${{ parameters.st_name_suffix }}
